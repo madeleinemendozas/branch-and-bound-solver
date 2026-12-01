@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Branch & Bound | Interactive Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Branch and Bound home"><span class="brand-mark">B<span>&</span>B</span><span class="brand-name">OPTIMIZATION LAB</span></a>
+    <div class="top-meta"><span class="live-dot"></span> INTERACTIVE SOLVER <span class="meta-divider"></span> TWO-VARIABLE IP</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span>FOUNDATIONS OF OPTIMIZATION</span><span class="eyebrow-line"></span><span>EXTRA CREDIT</span></div>
+      <h1>Branch <span class="amp">&</span> Bound</h1>
+      <p class="intro-copy">Watch an integer program unfold, one decision at a time. Solve its LP relaxation, branch on fractional values, and follow the bounds to the best integer solution.</p>
+      <div class="intro-badges"><span class="badge"><span class="badge-icon">↗</span> MAXIMIZATION</span><span class="badge"><span class="badge-icon">⌗</span> INTEGER VARIABLES</span><span class="badge"><span class="badge-icon">◎</span> STEP-BY-STEP</span></div>
+    </section>
+
+    <section class="problem-card card">
+      <div class="section-head"><div><div class="section-kicker">01 / MODEL</div><h2>Your optimization problem</h2></div><button id="resetModel" class="text-button" type="button">↺ &nbsp;Restore assignment problem</button></div>
+      <div class="model-layout">
+        <div class="equation-panel">
+          <div class="equation-label">MAXIMIZE</div>
+          <div class="equation objective-equation">z = <span id="displayC1">8</span><i>x</i><sub>1</sub> + <span id="displayC2">11</span><i>x</i><sub>2</sub></div>
+          <div class="equation-label subject-label">SUBJECT TO</div>
+          <div class="constraint-display" id="constraintDisplay"></div>
+          <div class="equation domain-equation"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ≥ 0 &nbsp;&nbsp; <i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ ℤ</div>
+        </div>
+        <div class="model-editor">
+          <div class="editor-title">EDIT MODEL <span>Use ≤, ≥, or = constraints</span></div>
+          <div class="objective-inputs"><label>Objective coefficients<input id="c1" type="number" step="any" value="8" aria-label="Coefficient of x1"></label><span class="plus-sign">+</span><label class="coef-label">&nbsp;<input id="c2" type="number" step="any" value="11" aria-label="Coefficient of x2"></label></div>
+          <div class="editor-title constraints-title">CONSTRAINTS <button id="addConstraint" class="add-button" type="button">+ Add row</button></div>
+          <div id="constraintRows"></div>
+          <div class="model-footnote">Variables are nonnegative integers. Enter a bounded feasible region.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="relax-card card">
+      <div class="section-head"><div><div class="section-kicker">02 / RELAXATION</div><h2>LP relaxation</h2></div><span class="status-pill" id="lpStatus">READY TO SOLVE</span></div>
+      <div class="relax-content">
+        <div class="relax-main"><div class="relax-label">Allow <i>x</i><sub>1</sub> and <i>x</i><sub>2</sub> to take fractional values</div><div id="lpResult" class="lp-result"><span class="placeholder-dot"></span> Run the solver to find the continuous optimum.</div></div>
+        <div class="relax-note"><span class="info-icon">i</span><span>The LP optimum gives an upper bound for every integer solution in the feasible region.</span></div>
+      </div>
+    </section>
+
+    <section class="solver-section">
+      <div class="section-head solver-head"><div><div class="section-kicker">03 / SEARCH</div><h2>Branch-and-bound tree</h2></div><div class="controls"><button id="stepButton" class="button secondary" type="button">▶ &nbsp;Solve next node</button><button id="runButton" class="button primary" type="button">Run to completion &nbsp;↗</button><button id="clearButton" class="icon-button" type="button" title="Reset search" aria-label="Reset search">↺</button></div></div>
+      <div class="tree-card card">
+        <div class="tree-toolbar"><div class="legend"><span><i class="legend-dot open"></i> OPEN</span><span><i class="legend-dot branched"></i> BRANCHED</span><span><i class="legend-dot integer"></i> INTEGER</span><span><i class="legend-dot pruned"></i> PRUNED</span></div><div class="tree-stat" id="treeStat">0 nodes explored</div></div>
+        <div class="tree-viewport" id="treeViewport"><div class="empty-tree"><div class="empty-tree-icon">⌘</div><strong>Your search tree starts here</strong><span>Run the LP relaxation, then solve nodes one at a time to see branching and pruning happen.</span></div></div>
+        <div class="node-inspector" id="nodeInspector"><span class="inspector-hint">Select a node in the tree to inspect its LP solution and branching decision.</span></div>
+      </div>
+      <div class="result-strip" id="resultStrip"><div class="result-title"><span class="result-check">✓</span><div><div class="section-kicker">OPTIMAL INTEGER SOLUTION</div><strong id="finalSolution">—</strong></div></div><div class="result-metric"><span>OBJECTIVE VALUE</span><strong id="finalObjective">—</strong></div><div class="result-metric"><span>NODES EXPLORED</span><strong id="finalNodes">—</strong></div><div class="result-message" id="resultMessage">Run the algorithm to complete the search.</div></div>
+    </section>
+
+    <section class="how-card"><div class="how-heading"><div class="section-kicker">THE METHOD</div><h2>Three ideas, one optimal answer.</h2></div><div class="how-steps"><article><span class="step-number">01</span><div><h3>Bound</h3><p>Solve the LP relaxation at a node. Its objective value is the best that node could possibly achieve.</p></div></article><article><span class="step-number">02</span><div><h3>Branch</h3><p>If a variable is fractional, split the problem into two cases: round it down or round it up.</p></div></article><article><span class="step-number">03</span><div><h3>Prune</h3><p>Discard nodes that cannot beat the best integer solution, are infeasible, or are already integer.</p></div></article></div></section>
+  </main>
+  <footer><span>BRANCH & BOUND · INTERACTIVE LEARNING TOOL</span><span>Built for Foundations of Optimization</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
